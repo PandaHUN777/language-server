@@ -35,6 +35,7 @@ it has one, else the one bundled with the server.
   element or expression where `avenx-core` says which. Unit checks run per keystroke; checks that need the whole
   application run in a worker thread and are cancelled when the text changes again. The static checks of
   `avenx-core/tooling` (accessibility, component-tag naming) are reported too.
+  Changes on disk to bridge, guard and app sources also refresh open diagnostics when file watching is available.
 - **Syntax errors in `<action>` and `<resource>` bodies** while typing, at the exact token, as errors with the server's
   own code `AVX_LS01` (avenx-core has none; documented in the
   [server README](packages/server/README.md#codes-of-the-server)). Bodies are parsed by the parser of the project's

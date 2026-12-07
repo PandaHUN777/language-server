@@ -176,6 +176,31 @@ describe('push diagnostics', () => {
     await waitFor(() => c.diagnostics.stats.projectChecks > before, TIMEOUT);
   });
 
+  it('re-checks open diagnostics after an external edit to a closed bridge', async () => {
+    const bridge = 'src/global/session.bridge.js';
+    fixture.write(
+      bridge,
+      "import { bridge } from 'avenx-core/runtime';\nexport default bridge({ state: { value: 1 } });",
+    );
+    const c = await start();
+    await open(CARD, "import session from '../global/session.bridge.js';\n<p>{{ session.value }}</p>\n");
+    await waitFor(() => latest(CARD) && c.diagnostics.stats.projectChecks > 0, TIMEOUT);
+    const before = c.diagnostics.stats.projectChecks;
+    const uriOfOpenDocument = fixture.uri(CARD);
+    const previouslyPublished = published.get(uriOfOpenDocument).length;
+
+    const uri = fixture.write(
+      bridge,
+      "import { bridge } from 'avenx-core/runtime';\nexport default bridge({ state: { replacement: 1 } });",
+    );
+    await session.client.sendNotification(DidChangeWatchedFilesNotification.type, {
+      changes: [{ uri, type: FileChangeType.Changed }],
+    });
+    await waitFor(() => c.diagnostics.stats.projectChecks > before, TIMEOUT);
+    await waitFor(() => published.get(uriOfOpenDocument).length > previouslyPublished, TIMEOUT);
+    expect(latest(CARD).version).toBe(1);
+  });
+
   it('clears the diagnostics of a closed document', async () => {
     await start();
     await open(CARD, UNDECLARED);

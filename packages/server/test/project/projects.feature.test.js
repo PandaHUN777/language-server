@@ -9,9 +9,10 @@ import {
   FileChangeType,
   PublishDiagnosticsNotification,
   RegistrationRequest,
+  WatchKind,
 } from 'vscode-languageserver/node';
 import { documentsFeature } from '../../src/features/documents.js';
-import { projectsFeature, WATCHERS } from '../../src/features/projects.js';
+import { projectsFeature } from '../../src/features/projects.js';
 import { createFixture, MONOREPO } from '../helpers/fixture.js';
 import { startInProcess, waitFor } from '../helpers/lsp.js';
 
@@ -57,7 +58,16 @@ describe('projects feature', () => {
     expect(registrations).toEqual([
       expect.objectContaining({
         method: DidChangeWatchedFilesNotification.method,
-        registerOptions: { watchers: WATCHERS },
+        registerOptions: {
+          watchers: [
+            { globPattern: '**/avenx.config.json' },
+            { globPattern: '**/*', kind: WatchKind.Create | WatchKind.Delete },
+            {
+              globPattern: '**/*.{component.js,page.js,component.css,page.css,app.js,bridge.js,guard.js}',
+              kind: WatchKind.Change,
+            },
+          ],
+        },
       }),
     ]);
     expect(seen.projects.all()).toHaveLength(2);

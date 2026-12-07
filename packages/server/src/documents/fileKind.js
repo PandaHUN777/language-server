@@ -15,6 +15,9 @@ const SUFFIXES = [
   ['.guard.js', 'guard'],
 ];
 
+/** LSP glob for changes to Avenx source files, excluding configuration. */
+export const AVENX_SOURCE_GLOB = `**/*.{${SUFFIXES.map(([suffix]) => suffix.slice(1)).join(',')}}`;
+
 export const CONFIG_FILE_NAME = 'avenx.config.json';
 
 /**

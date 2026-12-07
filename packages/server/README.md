@@ -100,6 +100,7 @@ The server reports what `avenx check` reports, for the text in the editor, inclu
   150 ms after the last edit, configurable through `avenx.diagnostics.debounceMs` (see [Settings](#settings)).
 - On open, on save and when the project changes, it runs the whole `avenx check`. Some findings only show up for the
   whole application (Atlas, Rewind), and other files such as bridges and guards are covered there.
+  External edits to bridge, guard and app files re-check open documents when the client supports file watching.
 - The `warnings` overrides in `avenx.config.json` apply. A warning set to `off` is not shown, one set to `error` is
   shown as an error.
 - Every diagnostic has `source: "avenx"`, the `AVX_…` code and a link to its documentation. Remedies the message does
